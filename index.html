@@ -2,6 +2,36 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>
+  (function() {
+    const c = document.createElement('canvas');
+    c.width = 192; c.height = 192;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#2563EB';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 192, 192, 42);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.roundRect(48, 56, 96, 80, 14);
+    ctx.fill();
+    ctx.fillStyle = '#2563EB';
+    ctx.beginPath();
+    ctx.roundRect(102, 82, 46, 28, 14);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(116, 96, 6, 0, Math.PI * 2);
+    ctx.fill();
+    const url = c.toDataURL('image/png');
+    ['icon', 'apple-touch-icon'].forEach(rel => {
+      const link = document.createElement('link');
+      link.rel = rel;
+      link.href = url;
+      document.head.appendChild(link);
+    });
+  })();
+</script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
