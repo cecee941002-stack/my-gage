@@ -169,7 +169,10 @@
 
         <!-- Clean Minimal Fixed Cost List -->
         <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
-          <h3 class="text-sm font-extrabold text-ink mb-2">고정비 목록</h3>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-extrabold text-ink">고정비 목록</h3>
+            <span class="text-[10px] font-semibold text-muted">납부완료 시 홈 내역에 자동 반영</span>
+          </div>
           <div id="fixedListContainer" class="divide-y divide-slate-100"></div>
           <button id="openAddFixedBtn" type="button" class="mt-3 w-full py-2.5 rounded-xl bg-blue-50/80 hover:bg-blue-100/80 border border-blue-100 text-[#2563EB] text-xs font-extrabold transition">+ 고정비 추가하기</button>
         </div>
@@ -196,7 +199,7 @@
             </div>
             <div class="text-right">
               <p class="text-[11px] font-semibold text-muted">
-                남은 예산 <span id="homePreDeductBadge" class="hidden text-[10px] text-[#2563EB] font-bold">(선차감)</span>
+                남은 예산 <span id="homePreDeductBadge" class="hidden text-[10px] text-[#2563EB] font-bold">(미납 선차감)</span>
               </p>
               <p id="homeRemainingBudget" class="text-[22px] font-extrabold text-[#2563EB] tabular-nums tracking-tight mt-0.5">₩0</p>
             </div>
@@ -226,7 +229,7 @@
 
         <!-- Large Money Calendar -->
         <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2">
               <h2 class="text-sm font-extrabold text-ink">머니 캘린더</h2>
               <span class="month-label text-xs font-bold text-muted tabular-nums">2026년 12월</span>
@@ -236,9 +239,6 @@
               <button id="todayCalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-[#2563EB] text-[11px] font-bold text-ink transition">오늘</button>
               <button data-month-delta="1" type="button" class="month-nav-btn w-7 h-7 rounded-lg hover:bg-slate-100 text-muted font-bold text-sm">›</button>
             </div>
-          </div>
-          <div class="flex items-center justify-between mb-2.5">
-            <button id="openBillingDayBtn" type="button" class="px-2 py-0.5 rounded-full bg-blue-50 hover:bg-blue-100 text-[#2563EB] text-[10px] font-extrabold tabular-nums transition">결제일 매월 25일 ✎</button>
           </div>
 
           <div class="grid grid-cols-7 text-center text-[11px] font-bold text-muted pb-2 border-b border-slate-100">
@@ -293,7 +293,6 @@
             <div class="rounded-2xl bg-blue-50/70 border border-blue-100 p-3 flex flex-col justify-between">
               <span class="text-[11px] font-bold text-muted">총 지출</span>
               <p id="dashSummaryExpense" class="text-[18px] font-extrabold text-[#2563EB] tabular-nums tracking-tight mt-1">0만원</p>
-              <span id="dashExpenseFixedBadge" class="hidden mt-1.5 inline-block w-fit px-1.5 py-0.5 rounded-md bg-white/80 text-[10px] font-bold text-[#2563EB] tabular-nums">고정비 0만원</span>
             </div>
 
             <!-- 순수익 (남은 돈) (Emerald) -->
@@ -449,7 +448,7 @@
       </button>
       <button data-tab="dashboard" type="button" class="nav-btn flex flex-col items-center py-1 rounded-xl text-muted font-medium">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
         <span class="text-[11px]">대시보드</span>
       </button>
@@ -487,7 +486,7 @@
       <div class="bg-white border-b border-slate-100 px-5 py-3.5 flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-base font-extrabold text-ink">⚙️ 관리 및 설정</h3>
-          <p class="text-[11px] text-muted">구글 시트 연동 · 예산 · 결제일 · 그래프 · 카테고리 · 수단 · 백업</p>
+          <p class="text-[11px] text-muted">구글 시트 연동 · 예산 · 그래프 · 카테고리 · 수단 · 백업</p>
         </div>
         <button id="closeManageModal" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-bold">✕</button>
       </div>
@@ -521,15 +520,6 @@
           <h4 class="text-sm font-extrabold text-ink">💰 월 예산 설정</h4>
           <form id="budgetForm" class="flex items-center gap-2">
             <input id="monthlyBudgetInput" type="number" min="10000" step="10000" required class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold tabular-nums" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-extrabold shrink-0">저장</button>
-          </form>
-        </div>
-
-        <!-- 2-0. 📅 카드 결제일 설정 -->
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-2.5">
-          <h4 class="text-sm font-extrabold text-ink">📅 카드 결제일 설정</h4>
-          <form id="billingDayManageForm" class="flex items-center gap-2">
-            <select id="billingDayInput" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold tabular-nums bg-white"></select>
             <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-extrabold shrink-0">저장</button>
           </form>
         </div>
@@ -588,23 +578,6 @@
         </div>
 
       </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: Edit Billing Day ==================== -->
-  <div id="billingDayModal" class="fixed inset-0 z-50 hidden bg-slate-950/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
-    <div class="animate-sheet w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-ink">📅 카드 결제일 변경</h3>
-        <button id="closeBillingDayModal" type="button" class="text-muted hover:text-ink text-lg font-bold">✕</button>
-      </div>
-      <form id="billingDayModalForm" class="space-y-3.5">
-        <div>
-          <label class="text-[11px] font-semibold text-muted">매월 결제일 선택 (머니 캘린더에 표시됩니다)</label>
-          <select id="modalBillingDaySelect" class="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold tabular-nums bg-white"></select>
-        </div>
-        <button type="submit" class="w-full py-3 rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold transition">저장하기</button>
-      </form>
     </div>
   </div>
 
@@ -677,7 +650,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: Add / Edit Fixed Cost ==================== -->
+  <!-- ==================== MODAL: Add / Edit Fixed Cost (With Category & Billing Day) ==================== -->
   <div id="fixedModal" class="fixed inset-0 z-50 hidden bg-slate-950/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
     <div class="animate-sheet w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5">
       <div class="flex items-center justify-between">
@@ -698,12 +671,12 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="text-[11px] font-semibold text-muted">결제일 (매월)</label>
-            <select id="fixedPayDay" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-bold tabular-nums bg-white"></select>
+            <label class="text-[11px] font-semibold text-muted">카테고리</label>
+            <select id="fixedCategory" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-bold bg-white"></select>
           </div>
           <div>
-            <label class="text-[11px] font-semibold text-muted">결제 수단</label>
-            <select id="fixedMethod" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-bold bg-white"></select>
+            <label class="text-[11px] font-semibold text-muted">매달 납부일 (1~31일)</label>
+            <input id="fixedDay" type="number" min="1" max="31" required value="15" placeholder="15" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm tabular-nums" />
           </div>
         </div>
         <div>
@@ -770,7 +743,6 @@
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        // Royal Blue rounded-square background
         const r = 112;
         ctx.fillStyle = '#2563EB';
         ctx.beginPath();
@@ -786,25 +758,21 @@
         ctx.closePath();
         ctx.fill();
 
-        // Crisp white line-art wallet icon centered
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 28;
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
 
-        // Main wallet body
         ctx.beginPath();
         ctx.roundRect(118, 152, 260, 208, 38);
         ctx.stroke();
 
-        // Clasp flap
         ctx.fillStyle = '#2563EB';
         ctx.beginPath();
         ctx.roundRect(288, 214, 114, 84, 22);
         ctx.fill();
         ctx.stroke();
 
-        // Clasp dot
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
         ctx.arc(334, 256, 13, 0, Math.PI * 2);
@@ -816,7 +784,6 @@
         if (fav) fav.href = pngUrl;
         if (apple) apple.href = pngUrl;
 
-        // Dynamic Blob Web App Manifest for Android/iOS Home Screen
         const manifestObj = {
           name: '나의 가계',
           short_name: '나의 가계',
@@ -855,15 +822,14 @@
 
     const DEFAULT_SETTINGS = {
       monthlyBudget: 2000000,
-      billingDay: 25,
       deductFixedAtStart: true,
-      dashboardChartType: 'bar', // 'bar' | 'line'
+      dashboardChartType: 'bar',
       fixedCosts: [
-        { id: 'fc1', name: '휴대폰요금', amount: 55000, payDay: 26, method: '현대카드', paid: true, active: true, memo: '3개월 특가(~27.02) 이후 ₩109,000' },
-        { id: 'fc2', name: '쿠팡 와우', amount: 8930, payDay: 10, method: '현대카드', paid: true, active: true, memo: '매달 10일 자동결제' },
-        { id: 'fc3', name: 'KB손해보험', amount: 37361, payDay: 15, method: '신한카드', paid: true, active: true, memo: '매달 15일 고정 납부' },
-        { id: 'fc4', name: '주택청약', amount: 30000, payDay: 20, method: '토스뱅크', paid: true, active: true, memo: '매달 20일 자동이체' },
-        { id: 'fc5', name: '가스/전기세', amount: 28279, payDay: 25, method: '토스뱅크', paid: false, active: false, memo: '계절별 변동 공과금' }
+        { id: 'fc1', name: '휴대폰요금', amount: 55000, category: '통신비', day: 25, paid: true, active: true, memo: '3개월 특가(~27.02) 이후 ₩109,000' },
+        { id: 'fc2', name: '쿠팡 와우', amount: 8930, category: '생활', day: 10, paid: true, active: true, memo: '매달 10일 자동결제' },
+        { id: 'fc3', name: 'KB손해보험', amount: 37361, category: '생활', day: 15, paid: true, active: true, memo: '매달 15일 고정 납부' },
+        { id: 'fc4', name: '주택청약', amount: 30000, category: '생활', day: 20, paid: true, active: true, memo: '매달 20일 자동이체' },
+        { id: 'fc5', name: '가스/전기세', amount: 28279, category: '생활', day: 25, paid: false, active: false, memo: '계절별 변동 공과금' }
       ],
       categories: [
         { name: '마트/쇼핑', emoji: '🛒', color: '#F87171', type: 'expense' },
@@ -893,7 +859,6 @@
     };
 
     const SAMPLE_TRANSACTIONS = [
-      { id: 's101', date: `${CURRENT_MONTH}-26`, merchant: '휴대폰요금', amount: 55000, type: 'expense', category: '통신비', method: '현대카드' },
       { id: 's102', date: `${CURRENT_MONTH}-25`, merchant: '주식회사페이오티', amount: 10000, type: 'expense', category: '', method: '현대카드' },
       { id: 's103', date: `${CURRENT_MONTH}-25`, merchant: 'GS25', amount: 4300, type: 'expense', category: '편의점', method: '현대카드' },
       { id: 's104', date: `${CURRENT_MONTH}-25`, merchant: '코스트코', amount: 163570, type: 'expense', category: '마트/쇼핑', method: '현대카드' },
@@ -929,7 +894,7 @@
       month: CURRENT_MONTH,
       selectedDate: null,
       dashView: 'graph',
-      trendMode: 'monthly', // 'monthly' | 'yearly'
+      trendMode: 'monthly',
       isSyncing: false,
       modalTxType: 'expense',
       selectedMethodColor: '#2563EB',
@@ -961,18 +926,35 @@
       return Boolean(cloudConfig.scriptUrl && cloudConfig.secretKey);
     }
 
+    function normalizeFixedCost(fc) {
+      const dayNum = Math.min(31, Math.max(1, Number(fc.day) || 15));
+      return {
+        id: String(fc.id || ('fc_' + Date.now())),
+        name: String(fc.name || '고정비').trim(),
+        amount: Math.abs(Number(fc.amount) || 0),
+        category: String(fc.category || '생활').trim() || '생활',
+        day: dayNum,
+        paid: Boolean(fc.paid),
+        active: fc.active !== false,
+        memo: String(fc.memo || '').trim()
+      };
+    }
+
     function normalizeTx(tx) {
       const rawType = String(tx.type || 'expense').trim();
       const type = (rawType === 'income' || rawType === '수입') ? 'income' : 'expense';
       const rawCat = String(tx.category || '').trim();
+      const idStr = String(tx.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)));
       return {
-        id: String(tx.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        id: idStr,
         date: String(tx.date || TODAY_ISO).slice(0, 10),
         merchant: String(tx.merchant || '내역').trim(),
         amount: Math.abs(Number(String(tx.amount || 0).replace(/[^0-9.-]/g, '')) || 0),
         type,
         category: rawCat === '미분류' ? '' : rawCat,
-        method: String(tx.method || '현대카드').trim()
+        method: String(tx.method || '현대카드').trim(),
+        isFixed: Boolean(tx.isFixed || idStr.startsWith('fixed_')),
+        fixedId: tx.fixedId || (idStr.startsWith('fixed_') ? idStr.split('_')[1] : '')
       };
     }
 
@@ -998,32 +980,14 @@
       }
     }
 
-    function normalizeFixedCost(f) {
-      const dayNum = Number(f.payDay);
-      const validPayDay = (f.payDay !== null && f.payDay !== '' && !isNaN(dayNum) && dayNum >= 1 && dayNum <= 31)
-        ? Math.floor(dayNum)
-        : null;
-      return {
-        ...f,
-        payDay: validPayDay,
-        method: typeof f.method === 'string' ? f.method.trim() : ''
-      };
-    }
-
     function mergeSettings(incoming) {
       if (!incoming || typeof incoming !== 'object') return structuredClone(DEFAULT_SETTINGS);
-      const rawBilling = Number(incoming.billingDay);
-      const billingDay = (!isNaN(rawBilling) && rawBilling >= 1 && rawBilling <= 31)
-        ? Math.floor(rawBilling)
-        : DEFAULT_SETTINGS.billingDay;
+      const rawFixed = Array.isArray(incoming.fixedCosts) ? incoming.fixedCosts : DEFAULT_SETTINGS.fixedCosts;
       return {
         monthlyBudget: Number(incoming.monthlyBudget) > 0 ? Number(incoming.monthlyBudget) : DEFAULT_SETTINGS.monthlyBudget,
-        billingDay,
         deductFixedAtStart: typeof incoming.deductFixedAtStart === 'boolean' ? incoming.deductFixedAtStart : DEFAULT_SETTINGS.deductFixedAtStart,
         dashboardChartType: incoming.dashboardChartType === 'line' ? 'line' : 'bar',
-        fixedCosts: Array.isArray(incoming.fixedCosts)
-          ? incoming.fixedCosts.map(normalizeFixedCost)
-          : structuredClone(DEFAULT_SETTINGS.fixedCosts),
+        fixedCosts: rawFixed.map(normalizeFixedCost),
         categories: Array.isArray(incoming.categories) && incoming.categories.length ? incoming.categories : structuredClone(DEFAULT_SETTINGS.categories),
         methods: Array.isArray(incoming.methods) && incoming.methods.length ? incoming.methods : structuredClone(DEFAULT_SETTINGS.methods),
         challenges: Array.isArray(incoming.challenges) ? incoming.challenges : structuredClone(DEFAULT_SETTINGS.challenges)
@@ -1036,6 +1000,76 @@
       } catch (e) {
         showToast('로컬 저장 공간이 부족합니다.');
       }
+    }
+
+    // =========================================================================
+    // 2-1. FIXED COST <-> HOME TRANSACTIONS SYNC ENGINE
+    // =========================================================================
+    function getClampedDateForMonth(monthStr, dayNum) {
+      const [y, m] = monthStr.split('-').map(Number);
+      const maxDay = new Date(y, m, 0).getDate();
+      const d = Math.min(maxDay, Math.max(1, Number(dayNum) || 15));
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    /**
+     * Synchronizes paid & active fixed costs into Home tab transactions for `monthStr`.
+     * Uses deterministic ID `fixed_${fc.id}_${monthStr}` so there are never duplicates.
+     */
+    function syncFixedCostsToTransactions(monthStr = ui.month, pushCloud = false) {
+      const activeIds = new Set(appState.settings.fixedCosts.map((f) => f.id));
+
+      // Remove orphaned fixed transactions for this month whose fixed cost was deleted
+      appState.transactions = appState.transactions.filter((tx) => {
+        const prefix = 'fixed_';
+        if (tx.id.startsWith(prefix) && tx.id.endsWith(`_${monthStr}`)) {
+          const extractedId = tx.id.slice(prefix.length, -(monthStr.length + 1));
+          if (!activeIds.has(extractedId)) {
+            if (pushCloud) postToCloud({ action: 'delete', id: tx.id });
+            return false;
+          }
+        }
+        return true;
+      });
+
+      appState.settings.fixedCosts.forEach((fc) => {
+        const deterministicId = `fixed_${fc.id}_${monthStr}`;
+        const existingIdx = appState.transactions.findIndex((t) => t.id === deterministicId);
+        const shouldExist = Boolean(fc.active && fc.paid && Number(fc.amount) > 0);
+
+        if (shouldExist) {
+          const fixedTx = normalizeTx({
+            id: deterministicId,
+            date: getClampedDateForMonth(monthStr, fc.day),
+            merchant: fc.name,
+            amount: fc.amount,
+            type: 'expense',
+            category: fc.category || '생활',
+            method: '고정비 자동이체',
+            isFixed: true,
+            fixedId: fc.id
+          });
+
+          if (existingIdx > -1) {
+            const prev = appState.transactions[existingIdx];
+            const changed =
+              prev.date !== fixedTx.date ||
+              prev.merchant !== fixedTx.merchant ||
+              prev.amount !== fixedTx.amount ||
+              prev.category !== fixedTx.category;
+            appState.transactions[existingIdx] = fixedTx;
+            if (changed && pushCloud) postToCloud({ action: 'update', tx: fixedTx });
+          } else {
+            appState.transactions.push(fixedTx);
+            if (pushCloud) postToCloud({ action: 'add', tx: fixedTx });
+          }
+        } else if (existingIdx > -1) {
+          appState.transactions.splice(existingIdx, 1);
+          if (pushCloud) postToCloud({ action: 'delete', id: deterministicId });
+        }
+      });
+
+      saveLocalState();
     }
 
     // =========================================================================
@@ -1061,6 +1095,7 @@
         if (data.settings) {
           appState.settings = mergeSettings(data.settings);
         }
+        syncFixedCostsToTransactions(ui.month, false);
         saveLocalState();
         renderAll();
         if (!silent) showToast('구글 시트와 동기화되었습니다.');
@@ -1105,10 +1140,6 @@
     const fmtKRW = (n) => '₩' + Math.round(Number(n || 0)).toLocaleString('ko-KR');
     const fmtNum = (n) => Math.round(Number(n || 0)).toLocaleString('ko-KR');
 
-    /**
-     * Rounds KRW to nearest 10,000 (truncating thousands and below) and appends '만원'.
-     * e.g., 4350000 -> "435만원", 2846000 -> "285만원", 1510000 -> "151만원"
-     */
     function fmtManwon(n, showPlus = false) {
       const raw = Number(n || 0);
       const sign = raw < 0 ? '-' : (showPlus && raw > 0 ? '+' : '');
@@ -1120,12 +1151,6 @@
       if (!catName) return { name: '미분류', emoji: '❓', color: '#F97316' };
       const found = appState.settings.categories.find((c) => c.name === catName);
       return found || { name: catName, emoji: '📦', color: '#64748B' };
-    }
-
-    function getMethodColor(methodName) {
-      if (!methodName) return '#64748B';
-      const found = appState.settings.methods.find((m) => m.name === methodName);
-      return found ? found.color : '#64748B';
     }
 
     function getMonthTransactions(mStr = ui.month) {
@@ -1147,6 +1172,12 @@
     function getActiveFixedTotal() {
       return appState.settings.fixedCosts
         .filter((f) => f.active)
+        .reduce((sum, f) => sum + Number(f.amount || 0), 0);
+    }
+
+    function getUnpaidActiveFixedTotal() {
+      return appState.settings.fixedCosts
+        .filter((f) => f.active && !f.paid)
         .reduce((sum, f) => sum + Number(f.amount || 0), 0);
     }
 
@@ -1195,6 +1226,7 @@
       const d = new Date(y, m - 1 + delta, 1);
       ui.month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       ui.selectedDate = null;
+      syncFixedCostsToTransactions(ui.month, false);
       renderAll();
     }
 
@@ -1224,7 +1256,7 @@
       const activeList = fixedList.filter((f) => f.active);
       const total = getActiveFixedTotal();
       const paidList = activeList.filter((f) => f.paid);
-      const unpaidAmt = activeList.filter((f) => !f.paid).reduce((s, f) => s + Number(f.amount || 0), 0);
+      const unpaidAmt = getUnpaidActiveFixedTotal();
       const pct = activeList.length ? Math.round((paidList.length / activeList.length) * 100) : 0;
 
       const preBtn = document.getElementById('preDeductToggleBtn');
@@ -1232,12 +1264,12 @@
       preBtn.className = `px-2.5 py-1 rounded-full text-[11px] font-bold transition ${
         isPre ? 'bg-blue-50 text-[#2563EB] border border-blue-200' : 'bg-slate-100 text-muted border border-slate-200'
       }`;
-      preBtn.textContent = isPre ? '🔒 월초 예산 선차감 ON' : '🔓 월초 예산 선차감 OFF';
+      preBtn.textContent = isPre ? '🔒 미납 고정비 선차감 ON' : '🔓 미납 고정비 선차감 OFF';
 
       document.getElementById('fixedTotalAmount').textContent = fmtKRW(total);
       document.getElementById('fixedPreDeductDesc').textContent = isPre
-        ? `이번 달 생활비 예산에서 고정비 ${fmtKRW(total)}을 미리 차감했습니다.`
-        : '선차감을 켜면 홈 화면 남은 예산에서 활성 고정비가 미리 차감됩니다.';
+        ? `납부완료 항목은 홈 지출에 즉시 반영되고, 미납 고정비 ${fmtKRW(unpaidAmt)}만 남은 예산에서 선차감됩니다.`
+        : '납부완료 체크 시 홈 달력·내역에 자동 기록되며, 선차감을 켜면 미납 고정비도 남은 예산에서 미리 차감됩니다.';
 
       document.getElementById('fixedProgressText').textContent = `${activeList.length}건 중 ${paidList.length}건 납부 완료 · 잔여 ${fmtKRW(unpaidAmt)}`;
       document.getElementById('fixedProgressPct').textContent = `${pct}%`;
@@ -1250,19 +1282,11 @@
       }
 
       container.innerHTML = fixedList.map((f) => {
+        const meta = getCategoryMeta(f.category || '생활');
         const statusBtn = f.active
           ? `<button type="button" data-paid-id="${f.id}" class="fixed-paid-btn px-2 py-0.5 rounded-full text-[10px] font-bold transition ${
-              f.paid ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
-            }">${f.paid ? '납부완료' : '미납'}</button>`
-          : '';
-
-        const hasMeta = Boolean(f.payDay || f.method);
-        const methodColor = getMethodColor(f.method);
-        const metaRow = hasMeta
-          ? `<div class="flex items-center gap-1.5 flex-wrap mt-1">
-              ${f.payDay ? `<span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-[#2563EB] text-[10px] font-bold tabular-nums">매월 ${f.payDay}일</span>` : ''}
-              ${f.method ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-muted text-[10px] font-semibold inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${methodColor}"></span>${f.method}</span>` : ''}
-            </div>`
+              f.paid ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-slate-100 text-slate-500'
+            }">${f.paid ? '✓ 납부완료' : '미납'}</button>`
           : '';
 
         return `
@@ -1270,11 +1294,14 @@
             <div data-edit-fixed="${f.id}" class="fixed-edit-trigger flex-1 min-w-0 cursor-pointer">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-sm font-extrabold text-ink truncate">${f.name}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold" style="background:${meta.color}18; color:${meta.color}">${meta.emoji} ${meta.name}</span>
                 ${statusBtn}
-                <span class="text-sm font-extrabold text-ink tabular-nums">${fmtKRW(f.amount)}</span>
               </div>
-              ${metaRow}
-              ${f.memo ? `<p class="text-[11px] text-muted truncate mt-1">${f.memo}</p>` : ''}
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-sm font-extrabold text-ink tabular-nums">${fmtKRW(f.amount)}</span>
+                <span class="text-[10px] font-semibold text-muted">· 매달 ${f.day || 15}일</span>
+              </div>
+              ${f.memo ? `<p class="text-[11px] text-muted truncate mt-0.5">${f.memo}</p>` : ''}
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button type="button" data-toggle-id="${f.id}" class="fixed-active-btn w-11 h-6 rounded-full p-0.5 transition ${f.active ? 'bg-[#2563EB]' : 'bg-slate-300'}" aria-label="${f.name} ON/OFF">
@@ -1299,8 +1326,13 @@
           const item = appState.settings.fixedCosts.find((i) => i.id === btn.dataset.paidId);
           if (item) {
             item.paid = !item.paid;
+            syncFixedCostsToTransactions(ui.month, true);
             syncSettingsToCloud();
             renderAll();
+            showToast(item.paid
+              ? `'${item.name}' 납부완료! 홈 내역에 반영되었어요.`
+              : `'${item.name}' 미납으로 변경되어 홈 내역에서 제외했어요.`
+            );
           }
         });
       });
@@ -1310,6 +1342,7 @@
           const item = appState.settings.fixedCosts.find((i) => i.id === btn.dataset.toggleId);
           if (item) {
             item.active = !item.active;
+            syncFixedCostsToTransactions(ui.month, true);
             syncSettingsToCloud();
             renderAll();
           }
@@ -1321,6 +1354,7 @@
           const item = appState.settings.fixedCosts.find((i) => i.id === btn.dataset.delId);
           if (item) {
             appState.settings.fixedCosts = appState.settings.fixedCosts.filter((i) => i.id !== item.id);
+            syncFixedCostsToTransactions(ui.month, true);
             syncSettingsToCloud();
             renderAll();
             showToast(`'${item.name}' 고정비를 삭제했어요.`);
@@ -1334,14 +1368,15 @@
     // =========================================================================
     function renderHome() {
       const totalSpend = getMonthSpend();
-      const fixedDeduct = appState.settings.deductFixedAtStart ? getActiveFixedTotal() : 0;
-      const availBudget = Math.max(1, appState.settings.monthlyBudget - fixedDeduct);
+      // Only deduct active UNPAID fixed costs when pre-deduction is enabled (paid fixed costs are already in totalSpend)
+      const unpaidFixedDeduct = appState.settings.deductFixedAtStart ? getUnpaidActiveFixedTotal() : 0;
+      const availBudget = Math.max(1, appState.settings.monthlyBudget - unpaidFixedDeduct);
       const remaining = availBudget - totalSpend;
 
       document.getElementById('homeTotalSpend').textContent = fmtKRW(totalSpend);
       document.getElementById('homeRemainingBudget').textContent = fmtKRW(remaining);
       document.getElementById('homeRemainingBudget').className = `text-[22px] font-extrabold tabular-nums tracking-tight mt-0.5 ${remaining < 0 ? 'text-red-500' : 'text-[#2563EB]'}`;
-      document.getElementById('homePreDeductBadge').classList.toggle('hidden', !appState.settings.deductFixedAtStart);
+      document.getElementById('homePreDeductBadge').classList.toggle('hidden', !appState.settings.deductFixedAtStart || unpaidFixedDeduct === 0);
 
       const [y, m] = ui.month.split('-').map(Number);
       const daysInMonth = new Date(y, m, 0).getDate();
@@ -1368,13 +1403,7 @@
       document.getElementById('uncategorizedBanner').classList.toggle('hidden', uncatCount === 0);
       document.getElementById('uncategorizedBannerText').textContent = `⚡ 미분류 내역 ${uncatCount}건 확인하기`;
 
-      // Editable Billing Day Pill
-      const billingDay = Number(appState.settings.billingDay || 25);
-      const effectiveBillingDay = Math.min(billingDay, daysInMonth);
-      const billingBtn = document.getElementById('openBillingDayBtn');
-      if (billingBtn) billingBtn.textContent = `결제일 매월 ${billingDay}일 ✎`;
-
-      // Large Money Calendar (min-h-[72px])
+      // Large Money Calendar
       const grid = document.getElementById('calendarGrid');
       grid.innerHTML = '';
       const firstDay = new Date(y, m - 1, 1).getDay();
@@ -1385,7 +1414,7 @@
         const dayTxs = appState.transactions.filter((t) => t.date === iso);
         const dayExp = dayTxs.filter((t) => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
         const dayInc = dayTxs.filter((t) => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
-        const isBilling = d === effectiveBillingDay;
+        const isBilling = d === 25;
         const isSelected = ui.selectedDate === iso;
 
         const btn = document.createElement('button');
@@ -1431,13 +1460,17 @@
         const meta = getCategoryMeta(t.category);
         const amtCls = t.type === 'income' ? 'text-red-500' : 'text-[#2563EB]';
         const catLabel = t.category || '미분류';
+        const isFixedTx = Boolean(t.isFixed || String(t.id).startsWith('fixed_'));
 
         return `
           <div class="py-3 flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0 border border-slate-100" style="background:${meta.color}18">${meta.emoji}</div>
               <div class="min-w-0">
-                <p class="text-sm font-bold text-ink truncate">${t.merchant}</p>
+                <div class="flex items-center gap-1.5">
+                  <p class="text-sm font-bold text-ink truncate">${t.merchant}</p>
+                  ${isFixedTx ? '<span class="px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 text-[9px] font-extrabold shrink-0">고정비</span>' : ''}
+                </div>
                 <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                   <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold" style="background:${meta.color}20; color:${meta.color}">${catLabel}</span>
                   <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-muted">${t.method}</span>
@@ -1461,8 +1494,16 @@
 
       document.querySelectorAll('.tx-del-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const id = btn.dataset.delTx;
-          appState.transactions = appState.transactions.filter((t) => String(t.id) !== String(id));
+          const id = String(btn.dataset.delTx);
+          if (id.startsWith('fixed_')) {
+            const fixedId = id.slice('fixed_'.length, -(ui.month.length + 1));
+            const fc = appState.settings.fixedCosts.find((f) => f.id === fixedId);
+            if (fc) {
+              fc.paid = false;
+              syncSettingsToCloud();
+            }
+          }
+          appState.transactions = appState.transactions.filter((t) => String(t.id) !== id);
           postToCloud({ action: 'delete', id });
           renderAll();
           showToast('내역을 삭제했어요.');
@@ -1483,9 +1524,7 @@
       const totalSpend = getMonthSpend();
       const totalIncome = getMonthIncome();
       const netAmount = totalIncome - totalSpend;
-      const activeFixedTotal = getActiveFixedTotal();
 
-      // Extra income (non-salary) badge
       const extraIncome = monthInc
         .filter((t) => t.category !== '급여소득')
         .reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -1502,15 +1541,6 @@
       }
 
       document.getElementById('dashSummaryExpense').textContent = fmtManwon(totalSpend);
-      const expFixedBadge = document.getElementById('dashExpenseFixedBadge');
-      if (expFixedBadge) {
-        if (activeFixedTotal > 0) {
-          expFixedBadge.textContent = `고정비 ${fmtManwon(activeFixedTotal)}`;
-          expFixedBadge.classList.remove('hidden');
-        } else {
-          expFixedBadge.classList.add('hidden');
-        }
-      }
       const netEl = document.getElementById('dashSummaryNet');
       netEl.textContent = fmtManwon(netAmount, true);
       netEl.className = `text-[18px] font-extrabold tabular-nums tracking-tight mt-1 ${
@@ -1574,7 +1604,6 @@
         );
       }
 
-      // Convert to 만원 units (nearest 10,000 KRW) so Y-axis starts cleanly at 150 (150만원)
       const incomeManSeries = rawIncomeSeries.map((v) => Math.round(v / 10000));
       const expenseManSeries = rawExpenseSeries.map((v) => Math.round(v / 10000));
 
@@ -1697,6 +1726,7 @@
 
       // Card 3: 월별 고정비 추이 (Purple Bar/Line Chart in 00만원)
       const activeFixedList = appState.settings.fixedCosts.filter((f) => f.active);
+      const activeFixedTotal = getActiveFixedTotal();
       const fixedManVal = Math.round(activeFixedTotal / 10000);
       const fixedPctOfSpend = totalSpend > 0 ? Math.round((activeFixedTotal / totalSpend) * 100) : 0;
 
@@ -1705,9 +1735,10 @@
         `이번 달 고정비: <span class="text-ink font-extrabold">${fmtManwon(activeFixedTotal)}</span> (전체 지출의 ${fixedPctOfSpend}%)`;
 
       const chipsEl = document.getElementById('fixedCategoryChips');
-      chipsEl.innerHTML = activeFixedList.slice(0, 4).map((f) =>
-        `<span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-bold">${f.name} ${fmtManwon(f.amount)}</span>`
-      ).join('') || '<span class="text-[10px] text-muted">활성 고정비 없음</span>';
+      chipsEl.innerHTML = activeFixedList.slice(0, 4).map((f) => {
+        const meta = getCategoryMeta(f.category || '생활');
+        return `<span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-bold">${meta.emoji} ${f.name} ${fmtManwon(f.amount)}</span>`;
+      }).join('') || '<span class="text-[10px] text-muted">활성 고정비 없음</span>';
 
       const monthLabels = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
       const fixedManSeries = monthLabels.map(() => fixedManVal);
@@ -1862,7 +1893,7 @@
       });
       monthExp.forEach((t) => {
         if (!methodTotals[t.method]) {
-          methodTotals[t.method] = { name: t.method, color: '#64748B', amt: 0 };
+          methodTotals[t.method] = { name: t.method, color: '#8B5CF6', amt: 0 };
         }
         methodTotals[t.method].amt += Number(t.amount || 0);
       });
@@ -2024,8 +2055,6 @@
       badge.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${connected ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-muted'}`;
 
       document.getElementById('monthlyBudgetInput').value = appState.settings.monthlyBudget;
-      const billingSel = document.getElementById('billingDayInput');
-      if (billingSel) billingSel.value = String(appState.settings.billingDay || 25);
 
       // Dashboard Chart Style Toggle State
       const isLine = appState.settings.dashboardChartType === 'line';
@@ -2107,30 +2136,20 @@
       const txMethodSel = document.getElementById('txMethod');
       txMethodSel.innerHTML = appState.settings.methods.map((pm) => `<option value="${pm.name}">${pm.name}</option>`).join('');
 
+      const catOptionsHtml = appState.settings.categories
+        .map((c) => `<option value="${c.name}">${c.emoji} ${c.name}</option>`)
+        .join('');
+
       const txCatSel = document.getElementById('txCategory');
-      txCatSel.innerHTML = appState.settings.categories.map((c) => `<option value="${c.name}">${c.emoji} ${c.name}</option>`).join('') + '<option value="">❓ 미분류</option>';
+      txCatSel.innerHTML = catOptionsHtml + '<option value="">❓ 미분류</option>';
 
-      // Populate Day Options (1~31) for Fixed Pay Day & Billing Day Selects
-      const dayOptions = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">매월 ${i + 1}일</option>`).join('');
-      const fixedPayDaySel = document.getElementById('fixedPayDay');
-      if (fixedPayDaySel) {
-        fixedPayDaySel.innerHTML = '<option value="">미지정</option>' + Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}일</option>`).join('');
-      }
-      const billingDayInput = document.getElementById('billingDayInput');
-      if (billingDayInput) {
-        billingDayInput.innerHTML = dayOptions;
-        billingDayInput.value = String(appState.settings.billingDay || 25);
-      }
-      const modalBillingDaySel = document.getElementById('modalBillingDaySelect');
-      if (modalBillingDaySel) {
-        modalBillingDaySel.innerHTML = dayOptions;
-        modalBillingDaySel.value = String(appState.settings.billingDay || 25);
-      }
-
-      // Populate Fixed Cost Payment Method Select
-      const fixedMethodSel = document.getElementById('fixedMethod');
-      if (fixedMethodSel) {
-        fixedMethodSel.innerHTML = '<option value="">미지정</option>' + appState.settings.methods.map((pm) => `<option value="${pm.name}">${pm.name}</option>`).join('');
+      const fixedCatSel = document.getElementById('fixedCategory');
+      if (fixedCatSel) {
+        const expCatOptions = appState.settings.categories
+          .filter((c) => c.type !== 'income')
+          .map((c) => `<option value="${c.name}">${c.emoji} ${c.name}</option>`)
+          .join('');
+        fixedCatSel.innerHTML = expCatOptions || catOptionsHtml;
       }
     }
 
@@ -2164,11 +2183,8 @@
     }
 
     function openFixedModal(fixedId = null) {
-      document.getElementById('fixedForm').reset();
       populateDynamicSelects();
-      const payDaySel = document.getElementById('fixedPayDay');
-      const methodSel = document.getElementById('fixedMethod');
-
+      document.getElementById('fixedForm').reset();
       if (fixedId) {
         const f = appState.settings.fixedCosts.find((i) => i.id === fixedId);
         if (!f) return;
@@ -2176,37 +2192,16 @@
         document.getElementById('fixedId').value = f.id;
         document.getElementById('fixedName').value = f.name;
         document.getElementById('fixedAmount').value = f.amount;
+        document.getElementById('fixedCategory').value = f.category || '생활';
+        document.getElementById('fixedDay').value = f.day || 15;
         document.getElementById('fixedMemo').value = f.memo || '';
-        payDaySel.value = f.payDay ? String(f.payDay) : '';
-
-        if (f.method && !appState.settings.methods.some((m) => m.name === f.method)) {
-          const extraOpt = document.createElement('option');
-          extraOpt.value = f.method;
-          extraOpt.textContent = f.method;
-          methodSel.appendChild(extraOpt);
-        }
-        methodSel.value = f.method || '';
       } else {
         document.getElementById('fixedModalTitle').textContent = '고정비 추가';
         document.getElementById('fixedId').value = '';
-        payDaySel.value = '';
-        methodSel.value = '';
+        document.getElementById('fixedCategory').value = '생활';
+        document.getElementById('fixedDay').value = 15;
       }
       document.getElementById('fixedModal').classList.remove('hidden');
-    }
-
-    function openBillingDayModal() {
-      const sel = document.getElementById('modalBillingDaySelect');
-      if (sel) sel.value = String(appState.settings.billingDay || 25);
-      document.getElementById('billingDayModal').classList.remove('hidden');
-    }
-
-    function updateBillingDay(dayVal) {
-      const parsed = Math.min(31, Math.max(1, Math.floor(Number(dayVal) || 25)));
-      appState.settings.billingDay = parsed;
-      syncSettingsToCloud();
-      renderAll();
-      showToast(`카드 결제일을 매월 ${parsed}일로 변경했어요.`);
     }
 
     function openChallengeModal(editCat = null) {
@@ -2257,24 +2252,12 @@
     document.getElementById('todayCalBtn').addEventListener('click', () => {
       ui.month = CURRENT_MONTH;
       ui.selectedDate = null;
+      syncFixedCostsToTransactions(ui.month, false);
       renderAll();
     });
     document.getElementById('clearDateFilterBtn').addEventListener('click', () => {
       ui.selectedDate = null;
       renderHome();
-    });
-
-    // Billing Day Modal & Manage Form
-    document.getElementById('openBillingDayBtn').addEventListener('click', openBillingDayModal);
-    document.getElementById('closeBillingDayModal').addEventListener('click', () => document.getElementById('billingDayModal').classList.add('hidden'));
-    document.getElementById('billingDayModalForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      updateBillingDay(document.getElementById('modalBillingDaySelect').value);
-      document.getElementById('billingDayModal').classList.add('hidden');
-    });
-    document.getElementById('billingDayManageForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      updateBillingDay(document.getElementById('billingDayInput').value);
     });
 
     document.getElementById('syncBtn').addEventListener('click', () => {
@@ -2350,16 +2333,34 @@
       const id = document.getElementById('fixedId').value;
       const name = document.getElementById('fixedName').value.trim();
       const amount = Number(document.getElementById('fixedAmount').value);
-      const payDayRaw = document.getElementById('fixedPayDay').value;
-      const payDay = payDayRaw ? Number(payDayRaw) : null;
-      const method = document.getElementById('fixedMethod').value.trim();
+      const category = document.getElementById('fixedCategory').value || '생활';
+      const day = Math.min(31, Math.max(1, Number(document.getElementById('fixedDay').value) || 15));
       const memo = document.getElementById('fixedMemo').value.trim();
       if (id) {
         const idx = appState.settings.fixedCosts.findIndex((f) => f.id === id);
-        if (idx > -1) appState.settings.fixedCosts[idx] = { ...appState.settings.fixedCosts[idx], name, amount, payDay, method, memo };
+        if (idx > -1) {
+          appState.settings.fixedCosts[idx] = normalizeFixedCost({
+            ...appState.settings.fixedCosts[idx],
+            name,
+            amount,
+            category,
+            day,
+            memo
+          });
+        }
       } else {
-        appState.settings.fixedCosts.push({ id: 'fc_' + Date.now(), name, amount, payDay, method, paid: false, active: true, memo });
+        appState.settings.fixedCosts.push(normalizeFixedCost({
+          id: 'fc_' + Date.now(),
+          name,
+          amount,
+          category,
+          day,
+          paid: false,
+          active: true,
+          memo
+        }));
       }
+      syncFixedCostsToTransactions(ui.month, true);
       syncSettingsToCloud();
       document.getElementById('fixedModal').classList.add('hidden');
       renderAll();
@@ -2422,6 +2423,9 @@
             postToCloud({ action: 'update', tx: t });
           }
         });
+        appState.settings.fixedCosts.forEach((fc) => {
+          if (fc.category === oldName) fc.category = newName;
+        });
         appState.settings.challenges.forEach((ch) => {
           if (ch.category === oldName) ch.category = newName;
         });
@@ -2474,6 +2478,7 @@
       });
       appState.transactions.push(tx);
       ui.month = tx.date.slice(0, 7);
+      syncFixedCostsToTransactions(ui.month, false);
       postToCloud({ action: 'add', tx });
       document.getElementById('txModal').classList.add('hidden');
       renderAll();
@@ -2518,6 +2523,7 @@
           if (parsed.settings) {
             appState.settings = mergeSettings(parsed.settings);
           }
+          syncFixedCostsToTransactions(ui.month, false);
           saveLocalState();
           syncSettingsToCloud();
           renderAll();
@@ -2536,6 +2542,7 @@
     window.onload = function () {
       setupPWA();
       populateDynamicSelects();
+      syncFixedCostsToTransactions(ui.month, false);
       switchTab('home');
       if (isCloudConnected()) {
         fetchFromCloud(true);
@@ -2544,4 +2551,3 @@
   </script>
 </body>
 </html>
-```
