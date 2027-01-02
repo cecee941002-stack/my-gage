@@ -1,0 +1,16 @@
+{
+  "app": "my-ledger",
+  "title": "나의 가계",
+  "accent": "#2563eb",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "date": "2027-01-02",
+      "visibility": "private",
+      "items": [
+        { "type": "추가", "text": "카드·은행 알림 자동 수집 및 내부 이체 필터링 적용" },
+        { "type": "개선", "text": "고정비 토글 및 월간·연간 차트 가독성 개선" }
+      ]
+    }
+  ]
+}
