@@ -650,6 +650,54 @@
     </div>
   </div>
 
+
+  <!-- ==================== MODAL: Edit Transaction (Merchant / Category / Method / Bulk Rename) ==================== -->
+  <div id="editTxModal" class="fixed inset-0 z-50 hidden bg-slate-950/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
+    <div class="animate-sheet w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-ink">내역 수정</h3>
+          <p class="text-[11px] text-muted mt-0.5">가맹점명과 카테고리, 결제수단을 수정합니다.</p>
+        </div>
+        <button id="closeEditTxModal" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-bold">✕</button>
+      </div>
+      <form id="editTxForm" class="space-y-3">
+        <input id="editTxId" type="hidden" />
+        <input id="editTxOrigMerchant" type="hidden" />
+        <div>
+          <label class="text-[11px] font-semibold text-muted">가맹점 / 내역 이름</label>
+          <div class="relative mt-1">
+            <input id="editTxMerchant" type="text" required placeholder="예: 쿠팡, 스타벅스, 배달의민족" class="w-full rounded-xl border-2 border-[#2563EB]/70 focus:border-[#2563EB] px-3 py-2.5 pr-9 text-sm font-bold text-ink outline-none" />
+            <button id="clearEditTxMerchantBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 text-[11px] font-bold flex items-center justify-center" aria-label="이름 지우기">✕</button>
+          </div>
+          <p class="text-[10px] text-muted mt-1">예: 쿠팡, 스타벅스, 배달의민족</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] font-semibold text-muted">카테고리</label>
+            <select id="editTxCategory" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2.5 text-xs font-bold bg-white"></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-muted">결제수단</label>
+            <select id="editTxMethod" class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2.5 text-xs font-bold bg-white"></select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-muted">금액 (읽기 전용)</label>
+          <input id="editTxAmountDisplay" type="text" readonly class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm font-extrabold text-muted tabular-nums outline-none" />
+        </div>
+        <div id="editTxBulkBox" class="pt-1">
+          <p class="text-xs font-extrabold text-ink mb-1.5">이 가맹점 이름 일괄 변경</p>
+          <label class="flex items-start gap-2 cursor-pointer select-none">
+            <input id="editTxBulkCheck" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]" />
+            <span id="editTxBulkLabel" class="text-[11px] text-muted leading-snug">앞으로 들어오는 내역과 기존 동일 가맹점도 이 이름으로 자동 변환</span>
+          </label>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-extrabold transition shadow-sm">수정 완료</button>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: Add / Edit Fixed Cost (Category + Payment Method + Billing Day) ==================== -->
   <div id="fixedModal" class="fixed inset-0 z-50 hidden bg-slate-950/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
     <div class="animate-sheet w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5">
@@ -828,6 +876,7 @@
       monthlyBudget: 2000000,
       deductFixedAtStart: true,
       dashboardChartType: 'bar',
+      merchantAliases: {},
       fixedCosts: [
         { id: 'fc1', name: '휴대폰요금', amount: 55000, category: '통신비', method: '현대카드', day: 25, paidMonths: { [CURRENT_MONTH]: true }, active: true, memo: '3개월 특가(~27.02) 이후 ₩109,000' },
         { id: 'fc2', name: '쿠팡 와우', amount: 8930, category: '생활', method: '현대카드', day: 10, paidMonths: { [CURRENT_MONTH]: true }, active: true, memo: '매달 10일 자동결제' },
@@ -980,10 +1029,13 @@
       const type = (rawType === 'income' || rawType === '수입') ? 'income' : 'expense';
       const rawCat = String(tx.category || '').trim();
       const idStr = String(tx.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)));
+      const rawMerchant = String(tx.merchant || '내역').trim();
+      const aliases = (typeof appState !== 'undefined' && appState && appState.settings && appState.settings.merchantAliases) || {};
+      const mappedMerchant = aliases[rawMerchant] || rawMerchant;
       return {
         id: idStr,
         date: String(tx.date || TODAY_ISO).slice(0, 10),
-        merchant: String(tx.merchant || '내역').trim(),
+        merchant: mappedMerchant,
         amount: Math.abs(Number(String(tx.amount || 0).replace(/[^0-9.-]/g, '')) || 0),
         type,
         category: rawCat === '미분류' ? '' : rawCat,
@@ -1022,6 +1074,7 @@
         monthlyBudget: Number(incoming.monthlyBudget) > 0 ? Number(incoming.monthlyBudget) : DEFAULT_SETTINGS.monthlyBudget,
         deductFixedAtStart: typeof incoming.deductFixedAtStart === 'boolean' ? incoming.deductFixedAtStart : DEFAULT_SETTINGS.deductFixedAtStart,
         dashboardChartType: incoming.dashboardChartType === 'line' ? 'line' : 'bar',
+        merchantAliases: (incoming.merchantAliases && typeof incoming.merchantAliases === 'object' && !Array.isArray(incoming.merchantAliases)) ? { ...incoming.merchantAliases } : {},
         fixedCosts: rawFixed.map(normalizeFixedCost),
         categories: Array.isArray(incoming.categories) && incoming.categories.length ? incoming.categories : structuredClone(DEFAULT_SETTINGS.categories),
         methods: Array.isArray(incoming.methods) && incoming.methods.length ? incoming.methods : structuredClone(DEFAULT_SETTINGS.methods),
@@ -1128,10 +1181,10 @@
         if (!data || !data.ok) {
           throw new Error((data && data.error) || '동기화 응답 오류');
         }
-        appState.transactions = Array.isArray(data.transactions) ? data.transactions.map(normalizeTx) : [];
         if (data.settings) {
           appState.settings = mergeSettings(data.settings);
         }
+        appState.transactions = Array.isArray(data.transactions) ? data.transactions.map(normalizeTx) : [];
         syncFixedCostsToTransactions(ui.month, false);
         saveLocalState();
         renderAll();
@@ -1503,7 +1556,7 @@
 
         return `
           <div class="py-3 flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
+            <div data-edit-tx="${t.id}" class="tx-edit-trigger flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer rounded-xl -mx-1.5 px-1.5 py-0.5 hover:bg-slate-50 active:bg-blue-50/50 transition">
               <div class="w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0 border border-slate-100" style="background:${meta.color}18">${meta.emoji}</div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
@@ -1530,6 +1583,10 @@
           </div>
         `;
       }).join('');
+
+      document.querySelectorAll('.tx-edit-trigger').forEach((el) => {
+        el.addEventListener('click', () => openEditTxModal(el.dataset.editTx));
+      });
 
       document.querySelectorAll('.tx-del-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2504,6 +2561,128 @@
       document.getElementById('methodModal').classList.add('hidden');
       renderAll();
       showToast(`'${name}' 수단을 추가했어요.`);
+    });
+
+
+    function openEditTxModal(txId) {
+      const tx = appState.transactions.find((t) => String(t.id) === String(txId));
+      if (!tx) return;
+
+      const methodOptionsHtml = appState.settings.methods.map((pm) => `<option value="${pm.name}">${pm.name}</option>`).join('');
+      const methodSel = document.getElementById('editTxMethod');
+      methodSel.innerHTML = methodOptionsHtml;
+      if (!appState.settings.methods.some((m) => m.name === tx.method) && tx.method) {
+        methodSel.innerHTML += `<option value="${tx.method}">${tx.method}</option>`;
+      }
+
+      const catOptionsHtml = appState.settings.categories
+        .map((c) => `<option value="${c.name}">${c.emoji} ${c.name}</option>`)
+        .join('') + '<option value="">❓ 미분류</option>';
+      const catSel = document.getElementById('editTxCategory');
+      catSel.innerHTML = catOptionsHtml;
+      if (tx.category && !appState.settings.categories.some((c) => c.name === tx.category)) {
+        catSel.innerHTML += `<option value="${tx.category}">📦 ${tx.category}</option>`;
+      }
+
+      document.getElementById('editTxId').value = tx.id;
+      document.getElementById('editTxOrigMerchant').value = tx.merchant;
+      document.getElementById('editTxMerchant').value = tx.merchant;
+      catSel.value = tx.category || '';
+      methodSel.value = tx.method || '현대카드';
+      document.getElementById('editTxAmountDisplay').value = `${tx.type === 'income' ? '+' : '-'}${fmtKRW(tx.amount)}`;
+
+      const isFixedTx = Boolean(tx.isFixed || String(tx.id).startsWith('fixed_'));
+      const bulkBox = document.getElementById('editTxBulkBox');
+      const bulkCheck = document.getElementById('editTxBulkCheck');
+      bulkCheck.checked = false;
+      if (isFixedTx) {
+        bulkBox.classList.add('hidden');
+      } else {
+        bulkBox.classList.remove('hidden');
+        document.getElementById('editTxBulkLabel').textContent = `앞으로 들어오는 '${tx.merchant}'(및 기존 동일 내역)도 이 이름으로 자동 변환`;
+      }
+
+      document.getElementById('editTxModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('editTxMerchant').focus(), 80);
+    }
+
+    document.getElementById('closeEditTxModal').addEventListener('click', () => {
+      document.getElementById('editTxModal').classList.add('hidden');
+    });
+
+    document.getElementById('clearEditTxMerchantBtn').addEventListener('click', () => {
+      const inp = document.getElementById('editTxMerchant');
+      inp.value = '';
+      inp.focus();
+    });
+
+    document.getElementById('editTxForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editTxId').value;
+      const origMerchant = document.getElementById('editTxOrigMerchant').value.trim();
+      const newMerchant = document.getElementById('editTxMerchant').value.trim();
+      const newCategory = document.getElementById('editTxCategory').value;
+      const newMethod = document.getElementById('editTxMethod').value;
+      const applyBulk = document.getElementById('editTxBulkCheck').checked;
+
+      if (!newMerchant) return;
+
+      const tx = appState.transactions.find((t) => String(t.id) === String(id));
+      if (!tx) return;
+
+      tx.merchant = newMerchant;
+      tx.category = newCategory;
+      tx.method = newMethod;
+
+      // Sync back if this is a fixed cost transaction
+      if (String(tx.id).startsWith('fixed_')) {
+        const fixedId = String(tx.id).slice('fixed_'.length, -(ui.month.length + 1));
+        const fc = appState.settings.fixedCosts.find((f) => f.id === fixedId);
+        if (fc) {
+          fc.name = newMerchant;
+          if (newCategory) fc.category = newCategory;
+          if (newMethod) fc.method = newMethod;
+          syncSettingsToCloud();
+        }
+      }
+
+      postToCloud({ action: 'update', tx });
+
+      let bulkCount = 0;
+      if (applyBulk && origMerchant && newMerchant !== origMerchant) {
+        if (!appState.settings.merchantAliases || typeof appState.settings.merchantAliases !== 'object') {
+          appState.settings.merchantAliases = {};
+        }
+        // Map original merchant name (and any existing aliases pointing to origMerchant) to newMerchant
+        appState.settings.merchantAliases[origMerchant] = newMerchant;
+        Object.keys(appState.settings.merchantAliases).forEach((k) => {
+          if (appState.settings.merchantAliases[k] === origMerchant) {
+            appState.settings.merchantAliases[k] = newMerchant;
+          }
+        });
+
+        appState.transactions.forEach((other) => {
+          if (String(other.id) !== String(id) && other.merchant === origMerchant) {
+            other.merchant = newMerchant;
+            if (newCategory) other.category = newCategory;
+            bulkCount++;
+            postToCloud({ action: 'update', tx: other });
+          }
+        });
+        syncSettingsToCloud();
+      }
+
+      saveLocalState();
+      document.getElementById('editTxModal').classList.add('hidden');
+      renderAll();
+
+      if (bulkCount > 0) {
+        showToast(`'${newMerchant}'(으)로 일괄 변경 및 자동 변환 규칙을 저장했어요.`);
+      } else if (applyBulk && origMerchant !== newMerchant) {
+        showToast(`'${newMerchant}' 수정 및 자동 변환 규칙을 저장했어요.`);
+      } else {
+        showToast(`'${newMerchant}' 내역을 수정했어요.`);
+      }
     });
 
     // Quick Add Transaction
