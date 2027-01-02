@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -959,6 +960,14 @@
     let trendChart = null;
     let fixedChart = null;
 
+    function deepClone(obj) {
+      try {
+        return JSON.parse(JSON.stringify(obj));
+      } catch (e) {
+        return obj;
+      }
+    }
+
     function loadCloudConfig() {
       try {
         const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
@@ -1032,9 +1041,11 @@
       const rawMerchant = String(tx.merchant || '내역').trim();
       const aliases = (typeof appState !== 'undefined' && appState && appState.settings && appState.settings.merchantAliases) || {};
       const mappedMerchant = aliases[rawMerchant] || rawMerchant;
+      const rawDate = String(tx.date || TODAY_ISO).trim().slice(0, 10);
+      const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : TODAY_ISO;
       return {
         id: idStr,
-        date: String(tx.date || TODAY_ISO).slice(0, 10),
+        date: safeDate,
         merchant: mappedMerchant,
         amount: Math.abs(Number(String(tx.amount || 0).replace(/[^0-9.-]/g, '')) || 0),
         type,
@@ -1076,9 +1087,9 @@
         dashboardChartType: incoming.dashboardChartType === 'line' ? 'line' : 'bar',
         merchantAliases: (incoming.merchantAliases && typeof incoming.merchantAliases === 'object' && !Array.isArray(incoming.merchantAliases)) ? { ...incoming.merchantAliases } : {},
         fixedCosts: rawFixed.map(normalizeFixedCost),
-        categories: Array.isArray(incoming.categories) && incoming.categories.length ? incoming.categories : structuredClone(DEFAULT_SETTINGS.categories),
-        methods: Array.isArray(incoming.methods) && incoming.methods.length ? incoming.methods : structuredClone(DEFAULT_SETTINGS.methods),
-        challenges: Array.isArray(incoming.challenges) ? incoming.challenges : structuredClone(DEFAULT_SETTINGS.challenges)
+        categories: Array.isArray(incoming.categories) && incoming.categories.length ? incoming.categories : deepClone(DEFAULT_SETTINGS.categories),
+        methods: Array.isArray(incoming.methods) && incoming.methods.length ? incoming.methods : deepClone(DEFAULT_SETTINGS.methods),
+        challenges: Array.isArray(incoming.challenges) ? incoming.challenges : deepClone(DEFAULT_SETTINGS.challenges)
       };
     }
 
@@ -1244,7 +1255,7 @@
     }
 
     function getMonthTransactions(mStr = ui.month) {
-      return appState.transactions.filter((t) => t.date.startsWith(mStr));
+      return (appState.transactions || []).filter((t) => t && typeof t.date === 'string' && t.date.startsWith(mStr));
     }
 
     function getMonthSpend(mStr = ui.month) {
@@ -1779,7 +1790,7 @@
           ];
 
       const trendCtx = document.getElementById('incomeExpenseTrendChart');
-      if (trendCtx) {
+      if (trendCtx && typeof Chart !== 'undefined') {
         trendChart = new Chart(trendCtx, {
           type: chartType,
           data: {
@@ -1868,7 +1879,7 @@
           };
 
       const fixedCtx = document.getElementById('monthlyFixedTrendChart');
-      if (fixedCtx) {
+      if (fixedCtx && typeof Chart !== 'undefined') {
         fixedChart = new Chart(fixedCtx, {
           type: chartType,
           data: {
@@ -1930,7 +1941,7 @@
 
       document.getElementById('donutCenterTotal').textContent = fmtKRW(totalSpend);
 
-      if (isGraph) {
+      if (isGraph && typeof Chart !== 'undefined') {
         if (donutChart) {
           donutChart.destroy();
           donutChart = null;
@@ -2351,433 +2362,11 @@
       });
     }
 
-    // Navigation & Header
-    document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-    document.querySelectorAll('.month-nav-btn').forEach((b) => b.addEventListener('click', () => changeMonth(Number(b.dataset.monthDelta))));
-    document.getElementById('todayCalBtn').addEventListener('click', () => {
-      ui.month = CURRENT_MONTH;
-      ui.selectedDate = null;
-      syncFixedCostsToTransactions(ui.month, false);
-      renderAll();
-    });
-    document.getElementById('clearDateFilterBtn').addEventListener('click', () => {
-      ui.selectedDate = null;
-      renderHome();
-    });
+    function bindStaticEvents() {
+      if (bindStaticEvents._done) return;
+      bindStaticEvents._done = true;
+      // Navigation & Header
+      document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('.month-nav-btn').forEach((b) => b.addEventListener('click', () => changeMonth(Number(b.dataset.monthDelta))));
 
-    document.getElementById('syncBtn').addEventListener('click', () => {
-      if (!isCloudConnected()) {
-        openManageModal(true);
-        showToast('먼저 구글 시트 URL과 비밀번호를 연결해 주세요.');
-        return;
-      }
-      fetchFromCloud(false);
-    });
-    document.getElementById('openManageBtn').addEventListener('click', () => openManageModal(false));
-    document.getElementById('closeManageModal').addEventListener('click', () => document.getElementById('manageModal').classList.add('hidden'));
-    document.getElementById('connectCloudBanner').addEventListener('click', () => openManageModal(true));
-
-    // Unclassified Modal
-    document.getElementById('uncategorizedBanner').addEventListener('click', () => {
-      renderUnclassModal();
-      document.getElementById('unclassModal').classList.remove('hidden');
-    });
-    document.getElementById('closeUnclassModal').addEventListener('click', () => document.getElementById('unclassModal').classList.add('hidden'));
-
-    // Cloud Connect & Disconnect
-    document.getElementById('cloudConnectForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const url = document.getElementById('cloudUrlInput').value.trim();
-      const key = document.getElementById('cloudKeyInput').value.trim();
-      if (!url || !key) return;
-      saveCloudConfig(url, key);
-      const ok = await fetchFromCloud(false);
-      if (ok) {
-        document.getElementById('manageModal').classList.add('hidden');
-      }
-    });
-
-    document.getElementById('cloudDisconnectBtn').addEventListener('click', () => {
-      localStorage.removeItem(CLOUD_CONFIG_KEY);
-      cloudConfig = { scriptUrl: '', secretKey: '' };
-      renderAll();
-      showToast('구글 시트 연동을 해제했어요.');
-    });
-
-    // Monthly Budget
-    document.getElementById('budgetForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      appState.settings.monthlyBudget = Number(document.getElementById('monthlyBudgetInput').value) || 2000000;
-      syncSettingsToCloud();
-      renderAll();
-      showToast('월 예산을 저장했어요.');
-    });
-
-    // Dashboard Chart Style Toggle (Bar vs Line)
-    document.querySelectorAll('.dash-chart-type-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const nextType = btn.dataset.dashChartType === 'line' ? 'line' : 'bar';
-        appState.settings.dashboardChartType = nextType;
-        syncSettingsToCloud();
-        renderManageModal();
-        if (ui.activeTab === 'dashboard') renderDashboard();
-        showToast(`대시보드 그래프를 ${nextType === 'line' ? '선그래프' : '막대그래프'}로 변경했어요.`);
-      });
-    });
-
-    // Fixed Cost Actions
-    document.getElementById('preDeductToggleBtn').addEventListener('click', () => {
-      appState.settings.deductFixedAtStart = !appState.settings.deductFixedAtStart;
-      syncSettingsToCloud();
-      renderAll();
-    });
-    document.getElementById('openAddFixedBtn').addEventListener('click', () => openFixedModal(null));
-    document.getElementById('closeFixedModal').addEventListener('click', () => document.getElementById('fixedModal').classList.add('hidden'));
-    document.getElementById('fixedForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const id = document.getElementById('fixedId').value;
-      const name = document.getElementById('fixedName').value.trim();
-      const amount = Number(document.getElementById('fixedAmount').value);
-      const category = document.getElementById('fixedCategory').value || '생활';
-      const method = document.getElementById('fixedMethod').value || '현대카드';
-      const day = Math.min(31, Math.max(1, Number(document.getElementById('fixedDay').value) || 15));
-      const memo = document.getElementById('fixedMemo').value.trim();
-      if (id) {
-        const idx = appState.settings.fixedCosts.findIndex((f) => f.id === id);
-        if (idx > -1) {
-          appState.settings.fixedCosts[idx] = normalizeFixedCost({
-            ...appState.settings.fixedCosts[idx],
-            name,
-            amount,
-            category,
-            method,
-            day,
-            memo
-          });
-        }
-      } else {
-        appState.settings.fixedCosts.push(normalizeFixedCost({
-          id: 'fc_' + Date.now(),
-          name,
-          amount,
-          category,
-          method,
-          day,
-          paidMonths: {},
-          active: true,
-          memo
-        }));
-      }
-      syncFixedCostsToTransactions(ui.month, true);
-      syncSettingsToCloud();
-      document.getElementById('fixedModal').classList.add('hidden');
-      renderAll();
-      showToast('고정비를 저장했어요.');
-    });
-
-    // Dashboard Toggles
-    document.getElementById('dashViewGraphBtn').addEventListener('click', () => { ui.dashView = 'graph'; renderDashboard(); });
-    document.getElementById('dashViewListBtn').addEventListener('click', () => { ui.dashView = 'list'; renderDashboard(); });
-    document.getElementById('trendModeMonthlyBtn').addEventListener('click', () => { ui.trendMode = 'monthly'; renderDashboard(); });
-    document.getElementById('trendModeYearlyBtn').addEventListener('click', () => { ui.trendMode = 'yearly'; renderDashboard(); });
-
-    // Category Add & Edit
-    document.getElementById('toggleAddCatBtn').addEventListener('click', () => {
-      const form = document.getElementById('addCatForm');
-      form.classList.toggle('hidden');
-      if (!form.classList.contains('hidden')) {
-        renderColorSwatches('newCatColorPicker', ui.selectedNewCatColor, (c) => { ui.selectedNewCatColor = c; });
-      }
-    });
-    document.getElementById('addCatForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const emoji = document.getElementById('newCatEmoji').value.trim() || '🏷️';
-      const name = document.getElementById('newCatName').value.trim();
-      if (!name) return;
-      if (appState.settings.categories.some((c) => c.name === name)) {
-        showToast('이미 같은 이름의 카테고리가 있어요.');
-        return;
-      }
-      appState.settings.categories.push({ name, emoji, color: ui.selectedNewCatColor, type: 'expense' });
-      syncSettingsToCloud();
-      e.target.reset();
-      document.getElementById('newCatEmoji').value = '🏷️';
-      document.getElementById('addCatForm').classList.add('hidden');
-      renderAll();
-      showToast(`'${emoji} ${name}' 카테고리를 추가했어요.`);
-    });
-
-    document.getElementById('closeEditCatModal').addEventListener('click', () => document.getElementById('editCatModal').classList.add('hidden'));
-    document.getElementById('editCatForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const oldName = document.getElementById('editCatOldName').value;
-      const newName = document.getElementById('editCatName').value.trim();
-      const newEmoji = document.getElementById('editCatEmoji').value.trim() || '🏷️';
-      if (!newName) return;
-      if (newName !== oldName && appState.settings.categories.some((c) => c.name === newName)) {
-        showToast('이미 같은 이름의 카테고리가 있어요.');
-        return;
-      }
-      const cat = appState.settings.categories.find((c) => c.name === oldName);
-      if (cat) {
-        cat.name = newName;
-        cat.emoji = newEmoji;
-        cat.color = ui.selectedEditCatColor;
-      }
-      if (newName !== oldName) {
-        appState.transactions.forEach((t) => {
-          if (t.category === oldName) {
-            t.category = newName;
-            postToCloud({ action: 'update', tx: t });
-          }
-        });
-        appState.settings.fixedCosts.forEach((fc) => {
-          if (fc.category === oldName) fc.category = newName;
-        });
-        appState.settings.challenges.forEach((ch) => {
-          if (ch.category === oldName) ch.category = newName;
-        });
-      }
-      syncSettingsToCloud();
-      document.getElementById('editCatModal').classList.add('hidden');
-      renderAll();
-      showToast(`카테고리를 '${newEmoji} ${newName}'(으)로 수정했어요.`);
-    });
-
-    // Payment Method Modal
-    document.getElementById('openAddMethodBtn').addEventListener('click', openMethodModal);
-    document.getElementById('manageAddMethodBtn').addEventListener('click', openMethodModal);
-    document.getElementById('closeMethodModal').addEventListener('click', () => document.getElementById('methodModal').classList.add('hidden'));
-    document.getElementById('methodForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('methodNameInput').value.trim();
-      if (!name) return;
-      if (appState.settings.methods.some((m) => m.name === name)) {
-        showToast('이미 등록된 결제 수단이에요.');
-        return;
-      }
-      appState.settings.methods.push({ id: 'pm_' + Date.now(), name, color: ui.selectedMethodColor });
-      syncSettingsToCloud();
-      document.getElementById('methodModal').classList.add('hidden');
-      renderAll();
-      showToast(`'${name}' 수단을 추가했어요.`);
-    });
-
-
-    function openEditTxModal(txId) {
-      const tx = appState.transactions.find((t) => String(t.id) === String(txId));
-      if (!tx) return;
-
-      const methodOptionsHtml = appState.settings.methods.map((pm) => `<option value="${pm.name}">${pm.name}</option>`).join('');
-      const methodSel = document.getElementById('editTxMethod');
-      methodSel.innerHTML = methodOptionsHtml;
-      if (!appState.settings.methods.some((m) => m.name === tx.method) && tx.method) {
-        methodSel.innerHTML += `<option value="${tx.method}">${tx.method}</option>`;
-      }
-
-      const catOptionsHtml = appState.settings.categories
-        .map((c) => `<option value="${c.name}">${c.emoji} ${c.name}</option>`)
-        .join('') + '<option value="">❓ 미분류</option>';
-      const catSel = document.getElementById('editTxCategory');
-      catSel.innerHTML = catOptionsHtml;
-      if (tx.category && !appState.settings.categories.some((c) => c.name === tx.category)) {
-        catSel.innerHTML += `<option value="${tx.category}">📦 ${tx.category}</option>`;
-      }
-
-      document.getElementById('editTxId').value = tx.id;
-      document.getElementById('editTxOrigMerchant').value = tx.merchant;
-      document.getElementById('editTxMerchant').value = tx.merchant;
-      catSel.value = tx.category || '';
-      methodSel.value = tx.method || '현대카드';
-      document.getElementById('editTxAmountDisplay').value = `${tx.type === 'income' ? '+' : '-'}${fmtKRW(tx.amount)}`;
-
-      const isFixedTx = Boolean(tx.isFixed || String(tx.id).startsWith('fixed_'));
-      const bulkBox = document.getElementById('editTxBulkBox');
-      const bulkCheck = document.getElementById('editTxBulkCheck');
-      bulkCheck.checked = false;
-      if (isFixedTx) {
-        bulkBox.classList.add('hidden');
-      } else {
-        bulkBox.classList.remove('hidden');
-        document.getElementById('editTxBulkLabel').textContent = `앞으로 들어오는 '${tx.merchant}'(및 기존 동일 내역)도 이 이름으로 자동 변환`;
-      }
-
-      document.getElementById('editTxModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('editTxMerchant').focus(), 80);
-    }
-
-    document.getElementById('closeEditTxModal').addEventListener('click', () => {
-      document.getElementById('editTxModal').classList.add('hidden');
-    });
-
-    document.getElementById('clearEditTxMerchantBtn').addEventListener('click', () => {
-      const inp = document.getElementById('editTxMerchant');
-      inp.value = '';
-      inp.focus();
-    });
-
-    document.getElementById('editTxForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const id = document.getElementById('editTxId').value;
-      const origMerchant = document.getElementById('editTxOrigMerchant').value.trim();
-      const newMerchant = document.getElementById('editTxMerchant').value.trim();
-      const newCategory = document.getElementById('editTxCategory').value;
-      const newMethod = document.getElementById('editTxMethod').value;
-      const applyBulk = document.getElementById('editTxBulkCheck').checked;
-
-      if (!newMerchant) return;
-
-      const tx = appState.transactions.find((t) => String(t.id) === String(id));
-      if (!tx) return;
-
-      tx.merchant = newMerchant;
-      tx.category = newCategory;
-      tx.method = newMethod;
-
-      // Sync back if this is a fixed cost transaction
-      if (String(tx.id).startsWith('fixed_')) {
-        const fixedId = String(tx.id).slice('fixed_'.length, -(ui.month.length + 1));
-        const fc = appState.settings.fixedCosts.find((f) => f.id === fixedId);
-        if (fc) {
-          fc.name = newMerchant;
-          if (newCategory) fc.category = newCategory;
-          if (newMethod) fc.method = newMethod;
-          syncSettingsToCloud();
-        }
-      }
-
-      postToCloud({ action: 'update', tx });
-
-      let bulkCount = 0;
-      if (applyBulk && origMerchant && newMerchant !== origMerchant) {
-        if (!appState.settings.merchantAliases || typeof appState.settings.merchantAliases !== 'object') {
-          appState.settings.merchantAliases = {};
-        }
-        // Map original merchant name (and any existing aliases pointing to origMerchant) to newMerchant
-        appState.settings.merchantAliases[origMerchant] = newMerchant;
-        Object.keys(appState.settings.merchantAliases).forEach((k) => {
-          if (appState.settings.merchantAliases[k] === origMerchant) {
-            appState.settings.merchantAliases[k] = newMerchant;
-          }
-        });
-
-        appState.transactions.forEach((other) => {
-          if (String(other.id) !== String(id) && other.merchant === origMerchant) {
-            other.merchant = newMerchant;
-            if (newCategory) other.category = newCategory;
-            bulkCount++;
-            postToCloud({ action: 'update', tx: other });
-          }
-        });
-        syncSettingsToCloud();
-      }
-
-      saveLocalState();
-      document.getElementById('editTxModal').classList.add('hidden');
-      renderAll();
-
-      if (bulkCount > 0) {
-        showToast(`'${newMerchant}'(으)로 일괄 변경 및 자동 변환 규칙을 저장했어요.`);
-      } else if (applyBulk && origMerchant !== newMerchant) {
-        showToast(`'${newMerchant}' 수정 및 자동 변환 규칙을 저장했어요.`);
-      } else {
-        showToast(`'${newMerchant}' 내역을 수정했어요.`);
-      }
-    });
-
-    // Quick Add Transaction
-    document.getElementById('fabAddBtn').addEventListener('click', () => {
-      document.getElementById('txForm').reset();
-      populateDynamicSelects();
-      setModalTxType('expense');
-      document.getElementById('txDate').value = ui.selectedDate || TODAY_ISO;
-      document.getElementById('txModal').classList.remove('hidden');
-    });
-    document.getElementById('closeTxModal').addEventListener('click', () => document.getElementById('txModal').classList.add('hidden'));
-    document.querySelectorAll('.tx-type-btn').forEach((b) => b.addEventListener('click', () => setModalTxType(b.dataset.txType)));
-    document.getElementById('txForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const tx = normalizeTx({
-        id: 'tx_' + Date.now(),
-        date: document.getElementById('txDate').value,
-        merchant: document.getElementById('txMerchant').value.trim(),
-        amount: Number(document.getElementById('txAmount').value),
-        type: ui.modalTxType,
-        category: document.getElementById('txCategory').value,
-        method: document.getElementById('txMethod').value
-      });
-      appState.transactions.push(tx);
-      ui.month = tx.date.slice(0, 7);
-      syncFixedCostsToTransactions(ui.month, false);
-      postToCloud({ action: 'add', tx });
-      document.getElementById('txModal').classList.add('hidden');
-      renderAll();
-      showToast('새 내역을 저장했어요.');
-    });
-
-    // Challenge Modal
-    document.getElementById('openAddChallengeBtn').addEventListener('click', () => openChallengeModal(null));
-    document.getElementById('closeChallengeModal').addEventListener('click', () => document.getElementById('challengeModal').classList.add('hidden'));
-    document.getElementById('challengeForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const category = document.getElementById('challengeCatSelect').value;
-      const target = Number(document.getElementById('challengeTargetInput').value);
-      const existing = appState.settings.challenges.find((c) => c.category === category);
-      if (existing) existing.target = target;
-      else appState.settings.challenges.push({ category, target });
-      syncSettingsToCloud();
-      document.getElementById('challengeModal').classList.add('hidden');
-      renderChallenge();
-      showToast(`${category} 챌린지를 저장했어요.`);
-    });
-
-    // JSON Backup & Restore
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' }));
-      a.download = `나의가계_백업_${ui.month}.json`;
-      a.click();
-      showToast('JSON 백업 파일을 저장했어요.');
-    });
-
-    document.getElementById('importJsonInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          if (Array.isArray(parsed.transactions)) {
-            appState.transactions = parsed.transactions.map(normalizeTx);
-          }
-          if (parsed.settings) {
-            appState.settings = mergeSettings(parsed.settings);
-          }
-          syncFixedCostsToTransactions(ui.month, false);
-          saveLocalState();
-          syncSettingsToCloud();
-          renderAll();
-          showToast('백업 데이터를 복원했어요.');
-        } catch (err) {
-          showToast('올바른 JSON 백업 파일이 아닙니다.');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    });
-
-    // =========================================================================
-    // 13. BOOTSTRAP
-    // =========================================================================
-    window.onload = function () {
-      setupPWA();
-      populateDynamicSelects();
-      syncFixedCostsToTransactions(ui.month, false);
-      switchTab('home');
-      if (isCloudConnected()) {
-        fetchFromCloud(true);
-      }
-    };
-  </script>
-</body>
-</html>
+      document.getElementById('todayCalBtn').addEventListener(
