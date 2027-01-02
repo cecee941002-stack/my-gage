@@ -650,7 +650,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: Edit Transaction (Merchant / Category / Method / Bulk Rename) ==================== -->
+  <!-- ==================== MODAL: Edit Transaction ==================== -->
   <div id="editTxModal" class="fixed inset-0 z-50 hidden bg-slate-950/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center">
     <div class="animate-sheet w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5">
       <div class="flex items-center justify-between">
@@ -958,14 +958,6 @@
     let trendChart = null;
     let fixedChart = null;
 
-    function deepClone(obj) {
-      try {
-        return JSON.parse(JSON.stringify(obj));
-      } catch (e) {
-        return obj;
-      }
-    }
-
     function loadCloudConfig() {
       try {
         const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
@@ -1036,15 +1028,10 @@
       const type = (rawType === 'income' || rawType === '수입') ? 'income' : 'expense';
       const rawCat = String(tx.category || '').trim();
       const idStr = String(tx.id || ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)));
-      const rawMerchant = String(tx.merchant || '내역').trim();
-      const aliases = (typeof appState !== 'undefined' && appState && appState.settings && appState.settings.merchantAliases) || {};
-      const mappedMerchant = aliases[rawMerchant] || rawMerchant;
-      const rawDate = String(tx.date || TODAY_ISO).trim().slice(0, 10);
-      const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : TODAY_ISO;
       return {
         id: idStr,
-        date: safeDate,
-        merchant: mappedMerchant,
+        date: String(tx.date || TODAY_ISO).slice(0, 10),
+        merchant: String(tx.merchant || '내역').trim(),
         amount: Math.abs(Number(String(tx.amount || 0).replace(/[^0-9.-]/g, '')) || 0),
         type,
         category: rawCat === '미분류' ? '' : rawCat,
@@ -1085,10 +1072,20 @@
         dashboardChartType: incoming.dashboardChartType === 'line' ? 'line' : 'bar',
         merchantAliases: (incoming.merchantAliases && typeof incoming.merchantAliases === 'object' && !Array.isArray(incoming.merchantAliases)) ? { ...incoming.merchantAliases } : {},
         fixedCosts: rawFixed.map(normalizeFixedCost),
-        categories: Array.isArray(incoming.categories) && incoming.categories.length ? incoming.categories : deepClone(DEFAULT_SETTINGS.categories),
-        methods: Array.isArray(incoming.methods) && incoming.methods.length ? incoming.methods : deepClone(DEFAULT_SETTINGS.methods),
-        challenges: Array.isArray(incoming.challenges) ? incoming.challenges : deepClone(DEFAULT_SETTINGS.challenges)
+        categories: Array.isArray(incoming.categories) && incoming.categories.length ? incoming.categories : structuredClone(DEFAULT_SETTINGS.categories),
+        methods: Array.isArray(incoming.methods) && incoming.methods.length ? incoming.methods : structuredClone(DEFAULT_SETTINGS.methods),
+        challenges: Array.isArray(incoming.challenges) ? incoming.challenges : structuredClone(DEFAULT_SETTINGS.challenges)
       };
+    }
+
+    function applyMerchantAliases(txList) {
+      const aliases = (appState && appState.settings && appState.settings.merchantAliases) || {};
+      if (!Object.keys(aliases).length) return;
+      txList.forEach((tx) => {
+        if (tx && tx.merchant && aliases[tx.merchant]) {
+          tx.merchant = aliases[tx.merchant];
+        }
+      });
     }
 
     function saveLocalState() {
@@ -1194,6 +1191,7 @@
           appState.settings = mergeSettings(data.settings);
         }
         appState.transactions = Array.isArray(data.transactions) ? data.transactions.map(normalizeTx) : [];
+        applyMerchantAliases(appState.transactions);
         syncFixedCostsToTransactions(ui.month, false);
         saveLocalState();
         renderAll();
@@ -1253,7 +1251,7 @@
     }
 
     function getMonthTransactions(mStr = ui.month) {
-      return (appState.transactions || []).filter((t) => t && typeof t.date === 'string' && t.date.startsWith(mStr));
+      return appState.transactions.filter((t) => t.date.startsWith(mStr));
     }
 
     function getMonthSpend(mStr = ui.month) {
@@ -2713,6 +2711,7 @@
         category: document.getElementById('txCategory').value,
         method: document.getElementById('txMethod').value
       });
+      applyMerchantAliases([tx]);
       appState.transactions.push(tx);
       ui.month = tx.date.slice(0, 7);
       syncFixedCostsToTransactions(ui.month, false);
